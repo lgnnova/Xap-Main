@@ -1,0 +1,2 @@
+{"sessionId":"41bddc","location":"server.ts:register","message":"uniqueness check","data":{"usernameTrimmed":"XAp","existingCount":0,"matchedUsername":null},"hypothesisId":"A","timestamp":1783084784760}
+{"sessionId":"41bddc","location":"server.ts:register","message":"uniqueness check","data":{"usernameTrimmed":"XAP","existingCount":0,"matchedUsername":null},"hypothesisId":"A","timestamp":1783084915808}

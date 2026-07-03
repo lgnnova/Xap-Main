@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Xap - Player</title>
+  <link rel="stylesheet" href="/css/global.css" />
+  <link rel="stylesheet" href="/css/overrides.css" />
+</head>
+<body>
+  <div class="container page">
+    <div id="playerHero" class="panel player-hero">
+      <div class="player-avatar" id="playerAvatar">?</div>
+      <div class="player-meta">
+        <h1 class="h-title" id="playerName">Loading…</h1>
+        <p class="sub" id="playerSub">Fetching profile</p>
+        <div class="actions" id="playerActions"></div>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-top:16px;">
+      <section class="panel">
+        <h2 class="section-title">About</h2>
+        <dl class="info-list" id="playerInfo"></dl>
+      </section>
+      <section class="panel">
+        <h2 class="section-title">Games</h2>
+        <div id="playerGames" class="muted-box">No games yet.</div>
+      </section>
+    </div>
+  </div>
+
+  <script src="/main.js"></script>
+  <script>
+    async function renderPlayer() {
+      const playerId = getRouteId("player");
+      const nameEl = document.getElementById("playerName");
+      const subEl = document.getElementById("playerSub");
+      const infoEl = document.getElementById("playerInfo");
+      const avatarEl = document.getElementById("playerAvatar");
+      const actionsEl = document.getElementById("playerActions");
+      const gamesEl = document.getElementById("playerGames");
+
+      if (!playerId) {
+        if (nameEl) nameEl.textContent = "Invalid profile";
+        if (subEl) subEl.textContent = "Missing player id in URL.";
+        return;
+      }
+
+      try {
+        const me = await fetch("/api/me").then((r) => r.json());
+        const user = await fetch("/api/user/" + playerId).then((r) => r.json());
+
+        if (user.error) {
+          if (nameEl) nameEl.textContent = "Not found";
+          if (subEl) subEl.textContent = user.error;
+          return;
+        }
+
+        const initial = (user.username || "?").charAt(0).toUpperCase();
+        if (avatarEl) avatarEl.textContent = initial;
+        if (nameEl) nameEl.textContent = user.username;
+        if (subEl) subEl.textContent = "Player on Xap";
+
+        if (infoEl) {
+          infoEl.innerHTML = `
+            <div><dt>User ID</dt><dd>${escapeHtml(user.id)}</dd></div>
+            <div><dt>Username</dt><dd>${escapeHtml(user.username)}</dd></div>
+            <div><dt>Email</dt><dd>${me.loggedIn && me.userId === user.id ? escapeHtml(user.email) : "Hidden"}</dd></div>
+          `;
+        }
+
+        if (actionsEl) {
+          actionsEl.innerHTML = me.loggedIn && me.userId === user.id
+            ? `<a class="btn ghost" href="/settings.html">Settings</a>`
+            : `<a class="btn ghost" href="/player/${escapeHtml(user.id)}">View profile</a>`;
+        }
+
+        const games = await fetch("/api/games").then((r) => r.json());
+        const owned = Array.isArray(games) ? games.filter((g) => String(g.owner_id) === String(user.id)) : [];
+
+        if (gamesEl) {
+          if (owned.length === 0) {
+            gamesEl.className = "muted-box";
+            gamesEl.textContent = "No games yet.";
+          } else {
+            gamesEl.className = "game-grid";
+            gamesEl.innerHTML = owned.map((g) => `
+              <a class="game-card" href="/game/${escapeHtml(g.id)}">
+                <div class="game-thumb">${escapeHtml(g.name.charAt(0))}</div>
+                <div>
+                  <strong>${escapeHtml(g.name)}</strong>
+                  <p>${escapeHtml(g.description || "No description")}</p>
+                </div>
+              </a>
+            `).join("");
+          }
+        }
+      } catch {
+        if (nameEl) nameEl.textContent = "Error";
+        if (subEl) subEl.textContent = "Could not load profile.";
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", renderPlayer);
+  </script>
+</body>
+</html>

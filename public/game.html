@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Xap - Game</title>
+  <link rel="stylesheet" href="/css/global.css" />
+  <link rel="stylesheet" href="/css/overrides.css" />
+</head>
+<body>
+  <div class="container page">
+    <div id="gameShell" class="game-page">
+      <div class="game-banner panel" id="gameBanner">
+        <div class="game-banner-thumb" id="gameThumb">?</div>
+        <div class="game-banner-info">
+          <p class="eyebrow" id="gameEyebrow">Game</p>
+          <h1 class="h-title" id="gameTitle">Loading…</h1>
+          <p class="sub" id="gameDesc"></p>
+          <div class="game-stats" id="gameStats"></div>
+          <div class="actions">
+            <button id="joinBtn" type="button" class="btn primary">Play</button>
+            <a id="creatorLink" class="btn ghost" href="/games.html">Creator</a>
+            <a class="btn ghost" href="/games.html">All games</a>
+          </div>
+          <div id="joinResult" class="message"></div>
+        </div>
+      </div>
+
+      <section class="panel" style="margin-top:16px;">
+        <h2 class="section-title">About this experience</h2>
+        <p id="gameAbout" class="sub">Loading details…</p>
+      </section>
+    </div>
+
+    <div id="gameError" class="panel err-panel" hidden>
+      <h2 class="section-title">Game not found</h2>
+      <p class="sub">This game may have been removed or the link is wrong.</p>
+      <a class="btn" href="/games.html">Back to games</a>
+    </div>
+  </div>
+
+  <script src="/main.js"></script>
+  <script>
+    async function loadGamePage() {
+      const gameId = getRouteId("game");
+      const titleEl = document.getElementById("gameTitle");
+      const descEl = document.getElementById("gameDesc");
+      const aboutEl = document.getElementById("gameAbout");
+      const thumbEl = document.getElementById("gameThumb");
+      const statsEl = document.getElementById("gameStats");
+      const creatorLink = document.getElementById("creatorLink");
+      const shell = document.getElementById("gameShell");
+      const errPanel = document.getElementById("gameError");
+      const joinBtn = document.getElementById("joinBtn");
+      const joinResult = document.getElementById("joinResult");
+
+      if (!gameId) {
+        if (shell) shell.hidden = true;
+        if (errPanel) errPanel.hidden = false;
+        return;
+      }
+
+      try {
+        const res = await fetch("/api/games/" + gameId);
+        const game = await res.json();
+
+        if (!res.ok || game.error) {
+          if (shell) shell.hidden = true;
+          if (errPanel) errPanel.hidden = false;
+          return;
+        }
+
+        document.title = "Xap - " + game.name;
+        if (titleEl) titleEl.textContent = game.name;
+        if (descEl) descEl.textContent = game.description || "An Xap experience.";
+        if (aboutEl) aboutEl.textContent = game.description || "No extended description yet.";
+        if (thumbEl) thumbEl.textContent = (game.name || "?").charAt(0).toUpperCase();
+        if (statsEl) {
+          statsEl.innerHTML = `
+            <span class="stat-pill">ID ${escapeHtml(game.id)}</span>
+            <span class="stat-pill">Creator ${escapeHtml(game.owner_name)}</span>
+          `;
+        }
+        if (creatorLink) {
+          creatorLink.href = "/player/" + game.owner_id;
+          creatorLink.textContent = "by " + game.owner_name;
+        }
+      } catch {
+        if (shell) shell.hidden = true;
+        if (errPanel) errPanel.hidden = false;
+      }
+
+      joinBtn?.addEventListener("click", async () => {
+        if (!joinResult) return;
+        joinBtn.disabled = true;
+        joinBtn.classList.add("loading");
+        setMessage(joinResult, true, "Joining matchmaker…");
+
+        try {
+          const res = await fetch("/api/matchmake", { method: "POST" });
+          const data = await res.json();
+          if (res.status === 401) {
+            setMessage(joinResult, false, "Log in to play.");
+            toast("err", "Login required", "Sign in first.");
+            return;
+          }
+          if (!res.ok || !data.success) {
+            setMessage(joinResult, false, data.error || data.message || "Failed to join.");
+            return;
+          }
+          setMessage(joinResult, true, "Assigned server: " + data.serverId);
+          toast("ok", "Connected", data.serverId);
+        } catch {
+          setMessage(joinResult, false, "Network error.");
+        } finally {
+          joinBtn.disabled = false;
+          joinBtn.classList.remove("loading");
+        }
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", loadGamePage);
+  </script>
+</body>
+</html>

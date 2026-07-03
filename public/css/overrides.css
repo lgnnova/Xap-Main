@@ -1,0 +1,24 @@
+button {
+  font-family: inherit;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.65);
+  color: var(--text);
+  padding: 10px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-weight: 800;
+}
+
+[data-theme="dark"] button {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+button.loading {
+  opacity: 0.75;
+  cursor: progress;
+}
+
+button:focus {
+  outline: none;
+  box- //: var(--focus);
+}

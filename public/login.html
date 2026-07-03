@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Xap - Login</title>
+  <link rel="stylesheet" href="/css/global.css" />
+  <link rel="stylesheet" href="/css/overrides.css" />
+</head>
+<body>
+  <div class="container page auth-page">
+    <div class="panel auth-panel">
+      <p class="eyebrow">Welcome back</p>
+      <h1 class="h-title">Sign in</h1>
+      <p class="sub">Use your username or email to continue.</p>
+
+      <form id="loginForm" class="auth-form">
+        <label>
+          Username or email
+          <input type="text" name="usernameOrEmail" autocomplete="username" required />
+        </label>
+
+        <label>
+          Password
+          <input type="password" name="password" autocomplete="current-password" required />
+        </label>
+
+        <div class="actions">
+          <button type="submit" class="btn primary">Login</button>
+          <a class="btn ghost" href="/register.html">Create account</a>
+        </div>
+
+        <div id="message" class="message"></div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/main.js"></script>
+</body>
+</html>

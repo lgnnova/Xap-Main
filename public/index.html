@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Xap</title>
+  <link rel="stylesheet" href="/css/global.css" />
+  <link rel="stylesheet" href="/css/overrides.css" />
+</head>
+<body>
+  <div class="container page">
+    <section class="hero">
+      <div class="panel soft">
+        <p class="eyebrow">>w<</p>
+        <h1 class="h-title">
+          <span class="gradient-text">Xap</span>
+        </h1>
+
+        <div class="actions" style="margin-top:14px;">
+          <a class="btn" href="/games.html">Browse games</a>
+        </div>
+
+        <div id="matchResult" class="message" style="margin-top:12px;"></div>
+        <div id="sessionHint" class="sub" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="panel">
+        <h2 class="section-title">Quick links</h2>
+
+        <div class="grid2" style="margin-top:14px;">
+          <a class="card link-card" href="/games.html">
+            <h3>Games</h3>
+            <p>Discover experiences like Baseplate.</p>
+          </a>
+          <a class="card link-card" href="/profile.html">
+            <h3>Profile</h3>
+            <p>View your account and settings.</p>
+          </a>
+          <a class="card link-card" href="/login.html">
+            <h3>Login</h3>
+            <p>Sign in to an existing account.</p>
+          </a>
+          <a class="card link-card" href="/register.html">
+            <h3>Register</h3>
+            <p>Create a new Xap account.</p>
+          </a>
+        </div>
+
+        <div class="actions" style="margin-top:16px;">
+          <button type="button" id="logoutCard" class="btn ghost">Logout</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="/main.js"></script>
+  <script>
+    async function initHome() {
+      const hint = document.getElementById("sessionHint");
+      const matchBtn = document.getElementById("matchmakeBtn");
+      const leaveBtn = document.getElementById("leaveBtn");
+      const matchResult = document.getElementById("matchResult");
+
+      const setMsg = (ok, msg) => setMessage(matchResult, ok, msg);
+
+      try {
+        const res = await fetch("/api/me");
+        const data = await res.json();
+        if (data.loggedIn) {
+          hint.innerHTML = `Signed in · <a href="/player/${data.userId}">Open profile</a>`;
+        } else {
+          hint.textContent = "You are browsing as a guest.";
+        }
+        if (matchBtn) matchBtn.disabled = false;
+      } catch {
+        if (hint) hint.textContent = "Could not verify session.";
+      }
+
+      matchBtn?.addEventListener("click", async () => {
+        matchBtn.disabled = true;
+        if (leaveBtn) leaveBtn.hidden = true;
+        setMsg(true, "Searching for a server…");
+        try {
+          const res = await fetch("/api/matchmake", { method: "POST" });
+          const data = await res.json();
+          if (res.status === 401) {
+            setMsg(false, "Log in to use matchmaking.");
+            return;
+          }
+          if (!res.ok || !data.success) {
+            setMsg(false, data.error || data.message || "Matchmaking failed.");
+            return;
+          }
+          setMsg(true, "Assigned: " + data.serverId);
+          if (leaveBtn) leaveBtn.hidden = false;
+        } catch {
+          setMsg(false, "Network error.");
+        } finally {
+          matchBtn.disabled = false;
+        }
+      });
+
+      leaveBtn?.addEventListener("click", async () => {
+        leaveBtn.disabled = true;
+        setMsg(true, "Leaving…");
+        try {
+          const res = await fetch("/api/matchmake/leave", { method: "POST" });
+          const data = await res.json();
+          if (res.status === 401) {
+            setMsg(false, "Log in first.");
+            return;
+          }
+          if (!data.success) {
+            setMsg(false, data.message || "Could not leave.");
+            return;
+          }
+          setMsg(true, "Left the server.");
+          leaveBtn.hidden = true;
+        } catch {
+          setMsg(false, "Network error.");
+        } finally {
+          leaveBtn.disabled = false;
+        }
+      });
+
+      document.getElementById("logoutCard")?.addEventListener("click", async (e) => {
+        const btn = e.currentTarget;
+        btn.disabled = true;
+        try {
+          await fetch("/api/logout", { method: "POST" });
+          window.location.href = "/";
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", initHome);
+  </script>
+</body>
+</html>

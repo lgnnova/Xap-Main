@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Xap - Settings</title>
+  <link rel="stylesheet" href="/css/global.css" />
+  <link rel="stylesheet" href="/css/overrides.css" />
+</head>
+<body>
+  <div class="container page">
+    <header class="page-header">
+      <h1 class="h-title">Settings</h1>
+      <p class="sub">Personalize your Xap experience.</p>
+    </header>
+
+    <div class="grid2">
+      <section class="panel">
+        <h2 class="section-title">Appearance</h2>
+        <label>
+          Theme
+          <select id="themeSelect">
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </label>
+        <div class="actions">
+          <button type="button" id="themeSaveBtn" class="btn primary">Save theme</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 class="section-title">Email</h2>
+        <div id="emailStatus" class="muted-box">Checking…</div>
+        <div class="actions">
+          <button type="button" id="emailVerifyBtn" class="btn">Verify email</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="/main.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      const themeSelect = document.getElementById("themeSelect");
+      const themeSaveBtn = document.getElementById("themeSaveBtn");
+      const emailStatus = document.getElementById("emailStatus");
+      const emailVerifyBtn = document.getElementById("emailVerifyBtn");
+
+      const stored = localStorage.getItem("xap-theme") || "light";
+      if (themeSelect) themeSelect.value = stored;
+
+      themeSaveBtn?.addEventListener("click", () => {
+        const v = themeSelect ? themeSelect.value : "light";
+        setTheme(v);
+        toast("ok", "Theme saved", v === "dark" ? "Dark mode" : "Light mode");
+      });
+
+      async function loadEmailStatus() {
+        try {
+          const res = await fetch("/api/me");
+          const me = await res.json();
+          if (!me.loggedIn) {
+            emailStatus.textContent = "Sign in to manage email.";
+            if (emailVerifyBtn) emailVerifyBtn.disabled = true;
+            return;
+          }
+          const user = await fetch("/api/user/" + me.userId).then((r) => r.json());
+          emailStatus.textContent = user.email || "Unknown";
+          if (emailVerifyBtn) emailVerifyBtn.disabled = false;
+        } catch {
+          emailStatus.textContent = "Could not load email.";
+          if (emailVerifyBtn) emailVerifyBtn.disabled = true;
+        }
+      }
+
+      emailVerifyBtn?.addEventListener("click", async () => {
+        emailVerifyBtn.disabled = true;
+        try {
+          emailStatus.textContent = "Verification requested (coming soon).";
+        } finally {
+          emailVerifyBtn.disabled = false;
+        }
+      });
+
+      await loadEmailStatus();
+    });
+  </script>
+</body>
+</html>

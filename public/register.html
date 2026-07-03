@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Xap - Register</title>
+  <link rel="stylesheet" href="/css/global.css" />
+  <link rel="stylesheet" href="/css/overrides.css" />
+</head>
+<body>
+  <div class="container page auth-page">
+    <div class="panel auth-panel">
+      <p class="eyebrow">Join Xap</p>
+      <h1 class="h-title">Create account</h1>
+      <p class="sub">Create your account to start playing.</p>
+
+      <form id="registerForm" class="auth-form">
+        <label>
+          Username
+          <input name="username" placeholder="YourUsername" autocomplete="username" required minlength="3" maxlength="32" pattern="[A-Za-z0-9_]{3,32}" />
+        </label>
+
+        <label>
+          Email <span style="font-weight:400;color:var(--muted);font-size:12px;">(optional)</span>
+          <input name="email" type="email" placeholder="you@example.com" autocomplete="email" />
+        </label>
+
+        <label>
+          Password
+          <input name="password" type="password" placeholder="Choose a password" autocomplete="new-password" required />
+        </label>
+
+        <div class="actions">
+          <button type="submit" class="btn primary">Create</button>
+          <a class="btn ghost" href="/login.html">Already have an account?</a>
+        </div>
+
+        <div id="message" class="message"></div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/main.js"></script>
+</body>
+</html>

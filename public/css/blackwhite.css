@@ -1,0 +1,44 @@
+/* Minimal black & white styling */
+html, body {
+  background: #fff;
+  color: #000;
+}
+
+a { color: #000; }
+
+button {
+  background: #fff;
+  color: #000;
+  border: 1px solid #000;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+button.loading {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+select, input {
+  background: #fff;
+  color: #000;
+  border: 1px solid #000;
+  padding: 6px 8px;
+}
+
+#toastWrap { position: fixed; right: 12px; bottom: 12px; z-index: 50; }
+.toast-wrap .toast {
+  border: 1px solid #000;
+  background: #fff;
+  color: #000;
+  padding: 10px 12px;
+  margin-top: 8px;
+}
+
+.message.ok { color: #000; }
+.message.err { color: #000; font-weight: bold; }
+
+.pill { border: 1px solid #000; padding: 2px 8px; }
+.pill .dot { display: none; }
+
+.loggedin { font-weight: bold; }
